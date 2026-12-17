@@ -594,7 +594,7 @@ function iniciarMapa() {
   capaActual = google;
   capaActual.addTo(map);
 
-  markerCluster = L.markerClusterGroup({ maxClusterRadius: 50 });
+  markerCluster = L.markerClusterGroup({ maxClusterRadius: 50, showCoverageOnHover: false, spiderLegPolylineOptions: { weight: 0, opacity: 0 } });
   map.addLayer(markerCluster);
 }
 
