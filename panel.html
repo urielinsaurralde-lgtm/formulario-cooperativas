@@ -113,7 +113,7 @@ body {
 /* ── CONTENIDO ───────────────────────────── */
 .contenido {
   padding: 24px 28px;
-  max-width: 1400px;
+  max-width: 1700px;
   margin: 0 auto;
 }
 
@@ -394,15 +394,17 @@ body {
 }
 
 .tabla-outer {
-  overflow-x: auto;
-  max-height: 480px;
-  overflow-y: auto;
+  overflow: visible;          /* sin barras: la tabla se ve completa */
+}
+@media (max-width: 1100px) {  /* en pantallas chicas sí hace falta desplazar */
+  .tabla-outer { overflow-x: auto; }
 }
 
 table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: 12.5px;
+  table-layout: auto;
 }
 
 thead th {
@@ -411,11 +413,12 @@ thead th {
   font-weight: 600;
   font-size: 12px;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
-  padding: 10px 14px;
+  letter-spacing: 0.3px;
+  padding: 10px 8px;
   text-align: left;
   border-bottom: 1px solid var(--gris-borde);
-  white-space: nowrap;
+  white-space: normal;
+  vertical-align: bottom;
   position: sticky;
   top: 0;
   cursor: pointer;
@@ -434,12 +437,14 @@ tbody tr:last-child { border-bottom: none; }
 tbody tr:hover { background: #f0f7ff; }
 
 tbody td {
-  padding: 10px 14px;
+  padding: 9px 8px;
   color: var(--texto);
-  white-space: nowrap;
-  max-width: 200px;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;        /* el texto largo baja de línea en vez de cortarse */
+  overflow-wrap: anywhere;
+  vertical-align: middle;
+}
+@media (max-width: 1100px) {
+  thead th, tbody td { white-space: nowrap; }
 }
 
 .estado-badge {
@@ -1005,7 +1010,7 @@ tbody td {
           </tr>
         </thead>
         <tbody id="tabla-body">
-          <tr><td colspan="11"><div class="cargando"><div class="spinner"></div>Cargando cooperativas...</div></td></tr>
+          <tr><td colspan="13"><div class="cargando"><div class="spinner"></div>Cargando cooperativas...</div></td></tr>
         </tbody>
       </table>
     </div>
@@ -1215,7 +1220,7 @@ function iniciarMapa() {
   capaActual = google;
   capaActual.addTo(map);
 
-  markerCluster = L.markerClusterGroup({ maxClusterRadius: 50 });
+  markerCluster = L.markerClusterGroup({ maxClusterRadius: 50, showCoverageOnHover: false, spiderLegPolylineOptions: { weight: 0, opacity: 0 } });
   map.addLayer(markerCluster);
 }
 
@@ -1352,7 +1357,7 @@ async function cargarDatos() {
     document.getElementById("statusDot").style.background = "#dc2626";
     document.getElementById("statusTxt").textContent = "Error de conexión";
     document.getElementById("tabla-body").innerHTML = `
-      <tr><td colspan="11">
+      <tr><td colspan="13">
         <div class="empty-state">
           <i class="fa fa-triangle-exclamation"></i>
           No se pudo conectar con la API.<br>
@@ -1419,6 +1424,13 @@ function ordenarFiltradas() {
 }
 
 // ── TABLA ──────────────────────────────────────────────────
+function fechaCorta(f) {
+  if (!f) return "—";
+  const d = new Date(f);
+  if (isNaN(d)) return f;
+  return d.toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit", year: "numeric" });
+}
+
 function actualizarTabla() {
   const inicio = (paginaActual - 1) * POR_PAGINA;
   const pagina = filtradas.slice(inicio, inicio + POR_PAGINA);
@@ -1433,7 +1445,7 @@ function actualizarTabla() {
 
   if (pagina.length === 0) {
     document.getElementById("tabla-body").innerHTML = `
-      <tr><td colspan="11">
+      <tr><td colspan="13">
         <div class="empty-state">
           <i class="fa fa-magnifying-glass"></i>
           No se encontraron cooperativas con esos filtros.
@@ -1455,7 +1467,7 @@ function actualizarTabla() {
       <td>${c.departamento || "—"}</td>
       <td>${c.localidad || "—"}</td>
       <td>${c.referente_nombre || "—"}</td>
-      <td>${c.fecha || "—"}</td>
+      <td style="white-space:nowrap">${fechaCorta(c.fecha)}</td>
       <td>${c.operador_nombre || "—"}</td>
       <td><button onclick="event.stopPropagation(); abrirEdicion(${c.id})" style="border:none;background:#dbeafe;color:#1a3a6b;border-radius:6px;padding:5px 10px;cursor:pointer;font-size:12px;font-weight:600;"><i class='fa fa-pen'></i></button></td>
     </tr>`;
